@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Det der er — Inddannelse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --night: #080b12;
+    --deep: #0d1220;
+    --gold: #c8924a;
+    --gold-soft: #d4a86a;
+    --moon: #e8e2d5;
+    --moon-dim: #9e998f;
+    --moss: #3d6b5a;
+    --moss-light: #5a9478;
+    --core: #f5e6c8;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--night);
+    color: var(--moon);
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    font-size: 16px;
+    line-height: 1.75;
+    touch-action: pan-y;
+  }
+
+  /* ── STARS ── */
+  #stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .star {
+    position: absolute; border-radius: 50%; background: white;
+    animation: twinkle var(--d) ease-in-out infinite alternate;
+    opacity: var(--o);
+  }
+  @keyframes twinkle {
+    from { opacity: var(--o); transform: scale(1); }
+    to   { opacity: calc(var(--o) * 0.2); transform: scale(0.5); }
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 0.85rem 1.5rem;
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(8,11,18,0.97);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem; font-weight: 300;
+    color: var(--moon-dim); text-decoration: none; letter-spacing: 0.05em;
+  }
+  .nav-step {
+    font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); opacity: 0.8;
+  }
+
+  /* ── PROGRESS DOTS ── */
+  .dots {
+    position: fixed; bottom: 5.5rem; left: 50%; transform: translateX(-50%);
+    z-index: 100; display: flex; gap: 0.5rem; align-items: center;
+  }
+  .dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    transition: background 0.4s, transform 0.4s;
+    cursor: pointer;
+  }
+  .dot.active {
+    background: var(--gold);
+    transform: scale(1.4);
+  }
+
+  /* ── NAV BUTTONS ── */
+  .nav-btns {
+    position: fixed; bottom: 1.5rem; left: 0; right: 0;
+    z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0 1.5rem;
+  }
+  .nav-btn {
+    background: none; border: 1px solid rgba(255,255,255,0.1);
+    color: var(--moon-dim); cursor: pointer;
+    padding: 0.6rem 1.4rem;
+    font-family: 'Inter', sans-serif; font-size: 0.7rem;
+    font-weight: 300; letter-spacing: 0.18em; text-transform: uppercase;
+    border-radius: 2px;
+    transition: border-color 0.3s, color 0.3s, opacity 0.3s;
+  }
+  .nav-btn:hover { border-color: var(--gold); color: var(--gold); }
+  .nav-btn:disabled { opacity: 0; pointer-events: none; }
+  .nav-btn.primary {
+    border-color: rgba(200,146,74,0.4);
+    color: var(--gold-soft);
+  }
+  .nav-btn.primary:hover { border-color: var(--gold); }
+
+  /* ── PANEL SYSTEM ── */
+  #panels {
+    position: fixed; inset: 0;
+    z-index: 1;
+  }
+
+  .panel {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 4.5rem 1.75rem 7rem;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    transform: translateX(40px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .panel.active {
+    opacity: 1; pointer-events: all;
+    transform: translateX(0);
+  }
+  .panel.exit-left {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+
+  .panel-inner { max-width: 620px; width: 100%; }
+
+  /* ── TYPOGRAPHY ── */
+  .eyebrow {
+    font-size: 0.62rem; font-weight: 400;
+    letter-spacing: 0.28em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1.5rem;
+  }
+  .step-label {
+    font-size: 0.58rem; letter-spacing: 0.3em; text-transform: uppercase;
+    color: var(--moss-light); margin-bottom: 0.5rem;
+  }
+  h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.6rem, 8vw, 5rem);
+    font-weight: 300; line-height: 1.08;
+    color: var(--core); margin-bottom: 1.25rem;
+  }
+  h1 em { font-style: italic; color: var(--gold-soft); }
+  h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(1.75rem, 5vw, 2.9rem);
+    font-weight: 300; line-height: 1.15;
+    color: var(--core); margin-bottom: 1rem;
+  }
+  h2 em { font-style: italic; color: var(--gold-soft); }
+  .lead {
+    font-size: 0.97rem; color: var(--moon);
+    margin-bottom: 1.1rem; line-height: 1.85;
+  }
+  .body-text {
+    font-size: 0.88rem; color: var(--moon-dim);
+    line-height: 1.85; margin-bottom: 1rem;
+  }
+
+  /* ── GAP PULSE ── */
+  .gap-wrap {
+    width: 90px; height: 90px;
+    position: relative; margin: 0 auto 1.5rem;
+  }
+  .gap-ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 1px solid rgba(200,146,74,0.22);
+    animation: gex 4s ease-out infinite;
+  }
+  .gap-ring:nth-child(2) { animation-delay: 1.33s; }
+  .gap-ring:nth-child(3) { animation-delay: 2.66s; }
+  @keyframes gex {
+    0%   { transform: scale(0.5); opacity: 0.6; }
+    100% { transform: scale(1.9); opacity: 0; }
+  }
+  .gap-core {
+    position: absolute; inset: 20px; border-radius: 50%;
+    border: 1px solid rgba(200,146,74,0.35);
+    background: radial-gradient(circle at 40% 40%, rgba(245,230,200,0.07), transparent);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .gap-core span {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.85rem; color: var(--gold-soft);
+  }
+
+  /* ── ILLUSTRATION ── */
+  .illus-wrap {
+    margin: 1.25rem -0.5rem 1rem;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .illus-wrap svg { width: 100%; max-width: 520px; height: auto; }
+  .illus-caption {
+    margin-top: 0.6rem;
+    font-size: 0.68rem; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--moon-dim);
+    opacity: 0.5; text-align: center;
+  }
+
+  /* ── QUESTIONS ── */
+  .questions { display: flex; flex-direction: column; margin-top: 1.25rem; }
+  .q-item {
+    border-left: 2px solid transparent;
+    padding: 0.75rem 0 0.75rem 1.25rem;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    transition: border-color 0.3s, padding-left 0.3s;
+  }
+  .q-item:hover, .q-item:active { border-left-color: var(--gold); }
+  .q-item p {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem; font-style: italic; font-weight: 300;
+    color: var(--moon); line-height: 1.5; transition: color 0.3s;
+  }
+  .q-item:hover p, .q-item:active p { color: var(--core); }
+  .q-expand {
+    max-height: 0; overflow: hidden;
+    transition: max-height 0.5s ease, opacity 0.4s; opacity: 0;
+  }
+  .q-expand.open { max-height: 160px; opacity: 1; }
+  .q-expand span {
+    display: block; padding-top: 0.5rem;
+    font-size: 0.82rem; color: var(--moon-dim); line-height: 1.8;
+  }
+
+  /* ── PANEL BG GLOWS ── */
+  #p0 { background: radial-gradient(ellipse at 50% 60%, rgba(200,146,74,0.04), transparent 60%); }
+  #p1 { background: radial-gradient(ellipse at 25% 65%, rgba(61,107,90,0.07), transparent 60%); }
+  #p2 { background: radial-gradient(ellipse at 75% 35%, rgba(200,146,74,0.05), transparent 60%); }
+  #p3 { background: radial-gradient(ellipse at 35% 55%, rgba(61,107,90,0.05), transparent 60%); }
+  #p4 { background: radial-gradient(ellipse at 55% 55%, rgba(200,146,74,0.06), transparent 55%); }
+  #p5 { background: radial-gradient(ellipse at 60% 40%, rgba(90,148,120,0.07), transparent 55%); }
+  #p6 { background: radial-gradient(ellipse at 50% 50%, rgba(200,146,74,0.05), transparent 55%); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .star, .gap-ring { animation: none; }
+    .panel { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">Inddannelse</a>
+  <span class="nav-step" id="nav-step"></span>
+</nav>
+
+<!-- PROGRESS DOTS -->
+<div class="dots" id="dots"></div>
+
+<!-- NAV BUTTONS -->
+<div class="nav-btns">
+  <button class="nav-btn" id="btn-prev" onclick="go(-1)">← Tilbage</button>
+  <button class="nav-btn primary" id="btn-next" onclick="go(1)">Videre →</button>
+</div>
+
+<!-- PANELS -->
+<div id="panels">
+
+  <!-- 0: HERO -->
+  <div class="panel active" id="p0">
+    <div class="panel-inner" style="text-align:center">
+      <p class="eyebrow">En direkte undersøgelse</p>
+      <h1>Hvem er det<br><em>egentlig</em><br>der ser?</h1>
+      <p style="font-size:0.95rem; color:var(--moon-dim); max-width:400px; margin:0 auto 2.5rem; line-height:1.85;">
+        Ikke filosofi. Ikke teknik. Bare et spørgsmål du kan holde — og se hvad der sker.
+      </p>
+      <div class="gap-wrap">
+        <div class="gap-ring"></div><div class="gap-ring"></div><div class="gap-ring"></div>
+        <div class="gap-core"><span>◎</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1: DELINGEN -->
+  <div class="panel" id="p1">
+    <div class="panel-inner">
+      <p class="step-label">Første bevægelse</p>
+      <h2>Der var en helhed.<br><em>Så opstod der to.</em></h2>
+      <p class="lead">Et øjeblik er der bare det der sker. Lyd, lys, fornemmelse — uden at nogen kommenterer det. Så sker der noget: der opstår en "der ser" og et "det der ses." Pludselig er der to, hvor der var ét.</p>
+      <p class="body-text">Det er ikke forkert. Det er bare hvad hjernen gør — den organiserer oplevelsen ved at skabe et midtpunkt. Men det midtpunkt begynder at tro, at det er adskilt fra resten.</p>
+      <div class="illus-wrap">
+        <svg viewBox="0 0 500 220" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="wf" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#5a9478" stop-opacity="0.25"/>
+              <stop offset="100%" stop-color="#3d6b5a" stop-opacity="0.04"/>
+            </radialGradient>
+            <radialGradient id="sf" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#c8924a" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#c8924a" stop-opacity="0.02"/>
+            </radialGradient>
+            <radialGradient id="of" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#9e998f" stop-opacity="0.13"/>
+              <stop offset="100%" stop-color="#9e998f" stop-opacity="0.02"/>
+            </radialGradient>
+          </defs>
+          <circle cx="115" cy="110" r="80" fill="url(#wf)" stroke="#5a9478" stroke-width="1" opacity="0.9"/>
+          <text x="115" y="106" text-anchor="middle" fill="#e8e2d5" font-family="Cormorant Garamond,serif" font-size="14" font-weight="300">Det hele</text>
+          <text x="115" y="122" text-anchor="middle" fill="#9e998f" font-family="Inter,sans-serif" font-size="10">integreret</text>
+          <line x1="210" y1="110" x2="258" y2="110" stroke="#9e998f" stroke-width="1" stroke-dasharray="4 3" opacity="0.5"/>
+          <polygon points="258,105 268,110 258,115" fill="#9e998f" opacity="0.5"/>
+          <circle cx="340" cy="82" r="52" fill="url(#of)" stroke="#9e998f" stroke-width="1" opacity="0.75"/>
+          <text x="340" y="78" text-anchor="middle" fill="#e8e2d5" font-family="Cormorant Garamond,serif" font-size="13">Den der ser</text>
+          <text x="340" y="93" text-anchor="middle" fill="#9e998f" font-family="Inter,sans-serif" font-size="9">"jeg"</text>
+          <circle cx="388" cy="152" r="52" fill="url(#sf)" stroke="#c8924a" stroke-width="1" opacity="0.75"/>
+          <text x="388" y="148" text-anchor="middle" fill="#e8e2d5" font-family="Cormorant Garamond,serif" font-size="13">Det der ses</text>
+          <text x="388" y="163" text-anchor="middle" fill="#9e998f" font-family="Inter,sans-serif" font-size="9">"verden"</text>
+        </svg>
+        <p class="illus-caption">Fra integration til deling</p>
+      </div>
+      <div class="questions">
+        <div class="q-item" onclick="toggleQ(this)">
+          <p>Er du nogensinde bare i det — inden du bemærker, at du er det?</p>
+          <div class="q-expand"><span>Ikke som teknik. Bare som observation. Hvad er der i det øjeblik?</span></div>
+        </div>
+        <div class="q-item" onclick="toggleQ(this)">
+          <p>Hvornår opstod "den der ser"?</p>
+          <div class="q-expand"><span>Prøv at finde det — ikke i erindringen, men nu. Hvad sker der, når du leder?</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2: LØKKEN -->
+  <div class="panel" id="p2">
+    <div class="panel-inner">
+      <p class="step-label">Anden bevægelse</p>
+      <h2>Tanken<br><em>kører rundt.</em></h2>
+      <p class="lead">Noget sker. Tanken reagerer. Reaktionen skaber en ny tanke. Den tanke reagerer igen. Ikke fordi det er nødvendigt — men fordi "den der ser" skal bekræftes igen og igen.</p>
+      <p class="body-text">Det er ikke et problem der skal løses. Det er bare hvad der sker, når man ser det. Og noget ved det at se det — uden at dømme det — bryder kredsløbet for et øjeblik.</p>
+      <div class="illus-wrap">
+        <svg viewBox="0 0 500 250" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="ag" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L7,3 z" fill="#c8924a" opacity="0.7"/>
+            </marker>
+            <marker id="ad" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L7,3 z" fill="#9e998f" opacity="0.5"/>
+            </marker>
+          </defs>
+          <circle cx="250" cy="52" r="42" fill="rgba(200,146,74,0.08)" stroke="#c8924a" stroke-width="1" opacity="0.8"/>
+          <text x="250" y="48" text-anchor="middle" fill="#f5e6c8" font-family="Cormorant Garamond,serif" font-size="14">Tanke</text>
+          <text x="250" y="64" text-anchor="middle" fill="#9e998f" font-family="Inter,sans-serif" font-size="9">"jeg tror..."</text>
+          <circle cx="388" cy="175" r="42" fill="rgba(90,148,120,0.07)" stroke="#5a9478" stroke-width="1" opacity="0.8"/>
+          <text x="388" y="171" text-anchor="middle" fill="#e8e2d5" font-family="Cormorant Garamond,serif" font-size="14">Reaktion</text>
+          <text x="388" y="187" text-anchor="middle" fill="#9e998f" font-family="Inter,sans-serif" font-size="9">følelse / handling</text>
+          <circle cx="112" cy="175" r="42" fill="rgba(200,146,74,0.06)" stroke="#c8924a" stroke-width="1" opacity="0.6"/>
+          <text x="112" y="171" text-anchor="middle" fill="#e8e2d5" font-family="Cormorant Garamond,serif" font-size="14">Ny tanke</text>
+          <text x="112" y="187" text-anchor="middle" fill="#9e998f" font-family="Inter,sans-serif" font-size="9">"jeg burde..."</text>
+          <circle cx="250" cy="138" r="26" fill="rgba(13,18,32,0.85)" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+          <text x="250" y="134" text-anchor="middle" fill="#9e998f" font-family="Cormorant Garamond,serif" font-size="10" font-style="italic">den der</text>
+          <text x="250" y="148" text-anchor="middle" fill="#9e998f" font-family="Cormorant Garamond,serif" font-size="10" font-style="italic">ser</text>
+          <path d="M 288 62 C 338 78, 385 112, 385 135" stroke="#c8924a" stroke-width="1.2" opacity="0.5" fill="none" marker-end="url(#ag)"/>
+          <path d="M 348 198 C 270 228, 178 222, 152 200" stroke="#5a9478" stroke-width="1.2" opacity="0.4" fill="none" marker-end="url(#ad)"/>
+          <path d="M 112 135 C 128 95, 185 68, 212 60" stroke="#9e998f" stroke-width="1.2" opacity="0.4" fill="none" marker-end="url(#ad)"/>
+        </svg>
+        <p class="illus-caption">Selvets bekræftelsesloop</p>
+      </div>
+      <div class="questions">
+        <div class="q-item" onclick="toggleQ(this)">
+          <p>Kan du se løkken mens den kører — uden at forsøge at stoppe den?</p>
+          <div class="q-expand"><span>Bare se den. Hvad sker der med løkken, når den ses?</span></div>
+        </div>
+        <div class="q-item" onclick="toggleQ(this)">
+          <p>Hvem er det der prøver at bryde ud af kredsløbet?</p>
+          <div class="q-expand"><span>Er det ikke den samme bevægelse — bare med et nyt navn?</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3: SKALAEN -->
+  <div class="panel" id="p3">
+    <div class="panel-inner">
+      <p class="step-label">Tredje bevægelse</p>
+      <h2>Den samme bevægelse<br><em>bare større.</em></h2>
+      <p class="lead">Det er ikke kun noget der sker inde i dig. Den samme deling — "os" og "dem", "vores" og "deres" — sker i familier, institutioner, byer, nationer. Løkken skalerer.</p>
+      <p class="body-text">Ikke fordi mennesker er onde, men fordi strukturen er den samme. Hjernen skabt til at overleve bygger institutioner skabt til at overleve. Og de gentager sig selv — ligesom tanken gør.</p>
+      <div class="illus-wrap">
+        <svg viewBox="0 0 500 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="250" y1="25" x2="250" y2="248" stroke="rgba(200,146,74,0.15)" stroke-width="1" stroke-dasharray="3 4"/>
+          <circle cx="250" cy="42" r="26" fill="rgba(200,146,74,0.1)" stroke="#c8924a" stroke-width="1" opacity="0.9"/>
+          <text x="250" y="38" text-anchor="middle" fill="#f5e6c8" font-family="Cormorant Garamond,serif" font-size="13">Individet</text>
+          <text x="250" y="52" text-anchor="middle" fill="#9e998f" font-family="Inter,sans-serif" font-size="8.5">tanke · reaktion · jeg</text>
+          <circle cx="250" cy="118" r="36" fill="rgba(90,148,120,0.07)" stroke="#5a9478" stroke-width="1" opacity="0.85"/>
+          <text x="250" y="113" text-anchor="middle" fill="#e8e2d5" font-family="Cormorant Garamond,serif" font-size="13">Relationen</text>
+          <text x="250" y="128" text-anchor="middle" fill="#9e998f" font-family="Inter,sans-serif" font-size="8.5">os · dem · forventning</text>
+          <circle cx="250" cy="205" r="48" fill="rgba(61,107,90,0.06)" stroke="#3d6b5a" stroke-width="1" opacity="0.75"/>
+          <text x="250" y="200" text-anchor="middle" fill="#e8e2d5" font-family="Cormorant Garamond,serif" font-size="13">Institutioner</text>
+          <text x="250" y="215" text-anchor="middle" fill="#9e998f" font-family="Inter,sans-serif" font-size="8.5">systemer · kontrol · gentagelse</text>
+          <circle cx="250" cy="205" r="72" fill="none" stroke="rgba(61,107,90,0.18)" stroke-width="1" stroke-dasharray="3 5"/>
+          <text x="330" y="210" fill="#9e998f" font-family="Inter,sans-serif" font-size="8.5" opacity="0.55">verden</text>
+          <text x="42" y="46" fill="#9e998f" font-family="Inter,sans-serif" font-size="8" opacity="0.45">direkte observerbar</text>
+          <line x1="148" y1="43" x2="222" y2="43" stroke="rgba(200,146,74,0.2)" stroke-width="0.5"/>
+          <text x="42" y="122" fill="#9e998f" font-family="Inter,sans-serif" font-size="8" opacity="0.35">samme bevægelse</text>
+          <line x1="148" y1="120" x2="212" y2="120" stroke="rgba(90,148,120,0.2)" stroke-width="0.5"/>
+        </svg>
+        <p class="illus-caption">Fra hjerne til verden — samme mønster</p>
+      </div>
+      <div class="questions">
+        <div class="q-item" onclick="toggleQ(this)">
+          <p>Hvad er der i det system du tilhører, som ligner hvad du kender fra dig selv?</p>
+          <div class="q-expand"><span>Ikke som kritik — men som ærlig observation. Hvad gentager sig?</span></div>
+        </div>
+        <div class="q-item" onclick="toggleQ(this)">
+          <p>Kan noget nyt opstå fra den samme struktur?</p>
+          <div class="q-expand"><span>Eller kræver noget nyt, at strukturen selv ses — inden den handler?</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4: DET DER ER -->
+  <div class="panel" id="p4">
+    <div class="panel-inner">
+      <p class="step-label">Fjerde bevægelse</p>
+      <h2>Tanken stopper.<br><em>Det der er, er bare det der er.</em></h2>
+      <p class="lead">Der er øjeblikke hvor tanken ikke kommenterer. Ikke fordi du har gjort noget rigtigt — men fordi bevægelsen naturligt hviler. Og i det øjeblik er der ikke to. Der er bare det.</p>
+      <p class="body-text">Det er ikke en tilstand man kan nå hen til. Det er ikke meditation eller teknik. Det er det der er, når intet tilføjes. Stilheden bag bevægelsen — den er ikke væk. Den er det vi altid udgår fra.</p>
+      <div class="illus-wrap">
+        <svg viewBox="0 0 500 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="stf" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#c8924a" stop-opacity="0.12"/>
+              <stop offset="45%" stop-color="#3d6b5a" stop-opacity="0.07"/>
+              <stop offset="100%" stop-color="#080b12" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="cg" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#f5e6c8" stop-opacity="0.17"/>
+              <stop offset="100%" stop-color="#f5e6c8" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="250" cy="115" rx="215" ry="100" fill="url(#stf)"/>
+          <ellipse cx="250" cy="115" rx="215" ry="100" stroke="rgba(200,146,74,0.12)" stroke-width="1"/>
+          <ellipse cx="250" cy="115" rx="145" ry="68" fill="none" stroke="rgba(90,148,120,0.17)" stroke-width="1" stroke-dasharray="4 6"/>
+          <circle cx="250" cy="115" r="50" fill="url(#cg)"/>
+          <circle cx="250" cy="115" r="50" stroke="rgba(245,230,200,0.22)" stroke-width="1"/>
+          <circle cx="250" cy="115" r="26" fill="rgba(245,230,200,0.05)" stroke="rgba(245,230,200,0.13)" stroke-width="1"/>
+          <text x="250" y="226" text-anchor="middle" fill="#9e998f" font-family="Cormorant Garamond,serif" font-size="11" font-style="italic" opacity="0.45">stilheden bag bevægelsen</text>
+          <text x="250" y="14" text-anchor="middle" fill="#9e998f" font-family="Cormorant Garamond,serif" font-size="11" font-style="italic" opacity="0.28">ikke adskilt</text>
+          <circle cx="132" cy="78"  r="3" fill="rgba(200,146,74,0.3)"/>
+          <circle cx="368" cy="78"  r="3" fill="rgba(200,146,74,0.3)"/>
+          <circle cx="132" cy="152" r="3" fill="rgba(200,146,74,0.3)"/>
+          <circle cx="368" cy="152" r="3" fill="rgba(200,146,74,0.3)"/>
+          <line x1="135" y1="80"  x2="222" y2="105" stroke="rgba(200,146,74,0.1)" stroke-width="0.5"/>
+          <line x1="365" y1="80"  x2="278" y2="105" stroke="rgba(200,146,74,0.1)" stroke-width="0.5"/>
+          <line x1="135" y1="150" x2="222" y2="126" stroke="rgba(200,146,74,0.1)" stroke-width="0.5"/>
+          <line x1="365" y1="150" x2="278" y2="126" stroke="rgba(200,146,74,0.1)" stroke-width="0.5"/>
+        </svg>
+        <p class="illus-caption">Ingen kommentar. Bare det der er.</p>
+      </div>
+      <div class="questions">
+        <div class="q-item" onclick="toggleQ(this)">
+          <p>Hvad er der, inden tanken siger noget om det?</p>
+          <div class="q-expand"><span>Ikke intet. Noget. Hvad er det?</span></div>
+        </div>
+        <div class="q-item" onclick="toggleQ(this)">
+          <p>Er stilheden noget du opnår — eller noget der viser sig, når bevægelsen holder pause?</p>
+          <div class="q-expand"><span>Det er ikke det samme spørgsmål.</span></div>
+        </div>
+        <div class="q-item" onclick="toggleQ(this)">
+          <p>Hvis stilheden altid er her bag bevægelsen — hvad ændrer det ved det du tror, du mangler?</p>
+          <div class="q-expand"><span>Hold det åbent. Lad det arbejde.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5: KONTAKT -->
+  <div class="panel" id="p5">
+    <div class="panel-inner">
+      <p class="step-label">Femte bevægelse</p>
+      <h2>Noget rørte dig —<br><em>inden du vidste det.</em></h2>
+      <p class="lead">Lys nåede dit øje. Lyd nåede dit øre. Tyngdekraften holdt din krop. Alt dette skete inden tanken sagde noget om det. Kontakten kom først. Selvet ankom sent.</p>
+      <p class="body-text">Det betyder at du aldrig har været adskilt fra det der rørte dig. Du modtog det. Kroppen oversatte det. Og så kom tanken og sagde: "det er mig, der ser det."</p>
+      <div class="illus-wrap">
+        <svg viewBox="0 0 500 245" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="cf" cx="20%" cy="50%" r="70%">
+              <stop offset="0%" stop-color="#5a9478" stop-opacity="0.14"/>
+              <stop offset="100%" stop-color="#5a9478" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="bg2" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#f5e6c8" stop-opacity="0.11"/>
+              <stop offset="100%" stop-color="#f5e6c8" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="95" cy="122" rx="75" ry="95" fill="url(#cf)" stroke="rgba(90,148,120,0.2)" stroke-width="1" stroke-dasharray="3 5"/>
+          <text x="95" y="228" text-anchor="middle" fill="#9e998f" font-family="Cormorant Garamond,serif" font-size="10" font-style="italic" opacity="0.45">verden</text>
+          <line x1="168" y1="75"  x2="255" y2="98"  stroke="rgba(90,148,120,0.5)" stroke-width="1" stroke-dasharray="4 3"/>
+          <polygon points="252,92 262,98 252,104" fill="rgba(90,148,120,0.5)"/>
+          <line x1="168" y1="122" x2="255" y2="122" stroke="rgba(90,148,120,0.6)" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <polygon points="252,116 262,122 252,128" fill="rgba(90,148,120,0.6)"/>
+          <line x1="168" y1="169" x2="255" y2="148" stroke="rgba(90,148,120,0.5)" stroke-width="1" stroke-dasharray="4 3"/>
+          <polygon points="252,142 262,148 252,154" fill="rgba(90,148,120,0.5)"/>
+          <text x="210" y="89"  text-anchor="middle" fill="#9e998f" font-family="Inter,sans-serif" font-size="8.5" opacity="0.6">lys</text>
+          <text x="210" y="118" text-anchor="middle" fill="#9e998f" font-family="Inter,sans-serif" font-size="8.5" opacity="0.6">lyd · berøring</text>
+          <text x="210" y="165" text-anchor="middle" fill="#9e998f" font-family="Inter,sans-serif" font-size="8.5" opacity="0.6">tyngde · varme</text>
+          <ellipse cx="308" cy="122" rx="52" ry="70" fill="url(#bg2)" stroke="rgba(245,230,200,0.18)" stroke-width="1"/>
+          <text x="308" y="117" text-anchor="middle" fill="#e8e2d5" font-family="Cormorant Garamond,serif" font-size="13">kroppen</text>
+          <text x="308" y="132" text-anchor="middle" fill="#9e998f" font-family="Inter,sans-serif" font-size="9">modtager</text>
+          <circle cx="420" cy="82" r="30" fill="rgba(200,146,74,0.07)" stroke="rgba(200,146,74,0.28)" stroke-width="1" stroke-dasharray="3 4"/>
+          <text x="420" y="78"  text-anchor="middle" fill="#d4a86a" font-family="Cormorant Garamond,serif" font-size="12" font-style="italic">selvet</text>
+          <text x="420" y="93"  text-anchor="middle" fill="#9e998f" font-family="Inter,sans-serif" font-size="8.5">ankommer sent</text>
+          <path d="M 358 108 C 382 98, 393 90, 392 84" stroke="rgba(200,146,74,0.22)" stroke-width="1" fill="none" stroke-dasharray="3 4"/>
+          <polygon points="389,78 396,84 387,88" fill="rgba(200,146,74,0.22)"/>
+          <line x1="55" y1="238" x2="445" y2="238" stroke="rgba(255,255,255,0.05)" stroke-width="1"/>
+          <text x="55"  y="244" fill="#9e998f" font-family="Inter,sans-serif" font-size="7.5" opacity="0.35">kontakt</text>
+          <text x="445" y="244" fill="#9e998f" font-family="Inter,sans-serif" font-size="7.5" opacity="0.35" text-anchor="end">tanke</text>
+          <polygon points="440,236 448,238 440,240" fill="rgba(255,255,255,0.08)"/>
+        </svg>
+        <p class="illus-caption">Kontakt kom først — selvet fulgte efter</p>
+      </div>
+      <div class="questions">
+        <div class="q-item" onclick="toggleQ(this)">
+          <p>Kan du mærke kontakten — inden du ved hvad den er?</p>
+          <div class="q-expand"><span>Den rå fornemmelse inden sproget navngiver den.</span></div>
+        </div>
+        <div class="q-item" onclick="toggleQ(this)">
+          <p>Hvad ville du bygge, hvis det du skabte afspejlede stilheden — i stedet for løkken?</p>
+          <div class="q-expand"><span>Ikke som drøm. Som en reel mulighed. Hvad ser du?</span></div>
+        </div>
+        <div class="q-item" onclick="toggleQ(this)">
+          <p>Et fragmenteret sind bygger fragmenterede systemer. Hvad bygger et integreret?</p>
+          <div class="q-expand"><span>Hold det åbent. Ikke som svar — men som retning.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6: ENDING -->
+  <div class="panel" id="p6">
+    <div class="panel-inner" style="text-align:center">
+      <div class="gap-wrap" style="margin:0 auto 2rem">
+        <div class="gap-ring"></div><div class="gap-ring"></div><div class="gap-ring"></div>
+        <div class="gap-core"><span>◎</span></div>
+      </div>
+      <h2 style="font-size:clamp(1.6rem,4.5vw,2.6rem)">Du behøver ikke gøre mere.<br><em>Du kan bare se.</em></h2>
+      <p style="font-size:0.88rem; color:var(--moon-dim); max-width:400px; margin:1.25rem auto 0; line-height:1.9;">
+        Det er ikke en øvelse. Det er ikke et mål. Det er bare en invitation til at bemærke hvad der allerede er her — inden du begyndte at lede.
+      </p>
+      <p style="margin-top:3rem; font-size:0.62rem; letter-spacing:0.25em; text-transform:uppercase; color:var(--gold); opacity:0.45;">
+        Inddannelse · Indadgående erkendelse
+      </p>
+    </div>
+  </div>
+
+</div><!-- /panels -->
+
+<script>
+// ── Stars ──
+const starsEl = document.getElementById('stars');
+for (let i = 0; i < 90; i++) {
+  const s = document.createElement('div');
+  s.className = 'star';
+  const sz = Math.random() * 1.4 + 0.4;
+  s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${(Math.random()*5+2).toFixed(1)}s;--o:${(Math.random()*0.45+0.08).toFixed(2)};animation-delay:${(Math.random()*5).toFixed(1)}s`;
+  starsEl.appendChild(s);
+}
+
+// ── Panel system ──
+const panels = document.querySelectorAll('.panel');
+const total = panels.length;
+const stepLabels = ['', 'Første', 'Anden', 'Tredje', 'Fjerde', 'Femte', ''];
+let current = 0;
+let transitioning = false;
+
+const dotsEl = document.getElementById('dots');
+const btnPrev = document.getElementById('btn-prev');
+const btnNext = document.getElementById('btn-next');
+const navStep = document.getElementById('nav-step');
+
+// Build dots
+panels.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.onclick = () => goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function updateUI() {
+  // Dots
+  dotsEl.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === current));
+  // Buttons
+  btnPrev.disabled = current === 0;
+  btnNext.disabled = current === total - 1;
+  btnNext.textContent = current === total - 2 ? 'Afslut →' : 'Videre →';
+  // Nav step
+  navStep.textContent = stepLabels[current] || '';
+}
+
+function goTo(next) {
+  if (transitioning || next === current || next < 0 || next >= total) return;
+  transitioning = true;
+
+  const leaving = panels[current];
+  const entering = panels[next];
+  const forward = next > current;
+
+  // Set entering start position
+  entering.style.transition = 'none';
+  entering.style.opacity = '0';
+  entering.style.transform = forward ? 'translateX(40px)' : 'translateX(-40px)';
+  entering.classList.add('active');
+
+  // Force reflow
+  entering.offsetHeight;
+
+  // Animate leaving
+  leaving.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  leaving.style.opacity = '0';
+  leaving.style.transform = forward ? 'translateX(-40px)' : 'translateX(40px)';
+
+  // Animate entering
+  entering.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  entering.style.opacity = '1';
+  entering.style.transform = 'translateX(0)';
+
+  setTimeout(() => {
+    leaving.classList.remove('active');
+    leaving.style.transition = '';
+    leaving.style.opacity = '';
+    leaving.style.transform = '';
+    entering.style.transition = '';
+    current = next;
+    updateUI();
+    transitioning = false;
+    // Reset scroll inside panel
+    entering.scrollTop = 0;
+    // Close any open questions
+    document.querySelectorAll('.q-expand.open').forEach(e => e.classList.remove('open'));
+  }, 520);
+}
+
+function go(dir) { goTo(current + dir); }
+
+// ── Swipe support ──
+let touchStartX = 0;
+let touchStartY = 0;
+document.addEventListener('touchstart', e => {
+  touchStartX = e.touches[0].clientX;
+  touchStartY = e.touches[0].clientY;
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  const dy = e.changedTouches[0].clientY - touchStartY;
+  if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 50) {
+    go(dx < 0 ? 1 : -1);
+  }
+}, { passive: true });
+
+// ── Keyboard ──
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
+});
+
+// ── Questions ──
+function toggleQ(item) {
+  const exp = item.querySelector('.q-expand');
+  const wasOpen = exp.classList.contains('open');
+  item.parentElement.querySelectorAll('.q-expand').forEach(e => e.classList.remove('open'));
+  if (!wasOpen) exp.classList.add('open');
+}
+
+updateUI();
+</script>
+</body>
+</html>
